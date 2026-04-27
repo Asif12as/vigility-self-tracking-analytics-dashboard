@@ -13,9 +13,18 @@ function createApp() {
   app.disable("x-powered-by");
   app.set("json replacer", (key, value) => (typeof value === "bigint" ? value.toString() : value));
 
+  const allowedOrigins = String(env.clientOrigin || "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
   app.use(
     cors({
-      origin: env.clientOrigin,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.length === 0) return callback(null, false);
+        return callback(null, allowedOrigins.includes(origin));
+      },
       credentials: true,
     }),
   );

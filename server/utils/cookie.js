@@ -5,8 +5,8 @@ function getAuthCookieOptions() {
 
   return {
     httpOnly: true,
-    secure: env.cookieSecure || isProd,
-    sameSite: "lax",
+    secure: isProd ? true : env.cookieSecure,
+    sameSite: isProd ? "none" : "lax",
     path: "/",
   };
 }
